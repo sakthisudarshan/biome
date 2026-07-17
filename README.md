@@ -1,37 +1,48 @@
-# Biome Extension for VS Code
+# Biome — TypeScript Lint / Rule Violation Testing
 
-[![Visual Studio Marketplace](https://img.shields.io/visual-studio-marketplace/v/biomejs.biome?label=Visual%20Studio%20Marketplace&labelColor=374151&color=60a5fa)](https://marketplace.visualstudio.com/items?itemName=biomejs.biome)
-[![Open VSX Registry](https://img.shields.io/visual-studio-marketplace/v/biomejs.biome?label=Open%20VSX%20Registry&logo=data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHN2ZyB2aWV3Qm94PSI0LjYgNSA5Ni4yIDEyMi43IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogIDxwYXRoIGQ9Ik0zMCA0NC4yTDUyLjYgNUg3LjN6TTQuNiA4OC41aDQ1LjNMMjcuMiA0OS40em01MSAwbDIyLjYgMzkuMiAyMi42LTM5LjJ6IiBmaWxsPSIjYzE2MGVmIi8+CiAgPHBhdGggZD0iTTUyLjYgNUwzMCA0NC4yaDQ1LjJ6TTI3LjIgNDkuNGwyMi43IDM5LjEgMjIuNi0zOS4xem01MSAwTDU1LjYgODguNWg0NS4yeiIgZmlsbD0iI2E2MGVlNSIvPgo8L3N2Zz4=&labelColor=374151&color=60a5fa)](https://open-vsx.org/extension/biomejs/biome)
-[![Discord](https://img.shields.io/discord/1132231889290285117?logo=discord&logoColor=white&label=Discord&labelColor=374151&color=5865F2)](https://discord.gg/BypW39g6Yc)
+Run **Biome** locally against the official subject repo [`biomejs/biome-vscode`](https://github.com/biomejs/biome-vscode) (branch **`main`**) to validate all **12** Lint / Rule Violation techniques and classification metrics.
 
-The **Biome extension for Visual Studio Code** brings first-class support for
-Biome in VS Code and VS Code-based editors. By integrating with Biome's
-language server, the extension provides the following features:
+## Quick start
 
-- 💾 Format on save
-- 🚜 Code refactoring
-- 💡 Inline suggestions and quick fixes
+```powershell
+cd Biome
+npm install
+npm run clone-subject
+npm run analyze
+```
 
-## Installation
+Output: `artifacts/biome_lint.json`
 
-The Biome extension for VS Code is available on the **Visual Studio Marketplace**
-and the **Open VSX Registry**:
+## Custom paths
 
-- 📦 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) (recommended for [*VS Code*](https://code.visualstudio.com/) users)
-- 📦 [Open VSX Registry](https://open-vsx.org/extension/biomejs/biome) (recommended for [*VSCodium*](https://vscodium.com/) users)
+```powershell
+npm run analyze -- --subject "C:\path\to\biome-vscode" --output ".\artifacts\biome_lint.json"
+```
 
-## Documentation
+## Subject scope
 
-The documentation for the extension is available on the [official website](https://biomejs.dev/).
+By default analyzes:
 
-- [📖 Documentation](https://biomejs.dev/reference/vscode/)
+- `src/**/*.ts`
+- `.github/**/*.ts`
 
-## Contributing
+Fixtures under `test/fixtures/**` are excluded via `biome.json`.
 
-Contributions are welcome!
+## Techniques covered (12/12)
 
-Please read the [contribution guidelines](CONTRIBUTING.md) for more information.
+| Technique | Metric |
+|-----------|--------|
+| Rule Detection Test | Violation Density per KLOC |
+| Unused Variable Detection | Resource Waste Identification |
+| Naming Convention Validation | Semantic Consistency Score |
+| Code Style Rule Validation | Syntactic Uniformity Score |
+| Complexity Rule Detection | Structural Threshold Monitoring |
+| Rule Severity Classification | Impact Prioritization |
+| Multiple Violations Detection | Aggregated Risk Assessment |
+| False Positive Prevention | Accuracy Tuning |
+| Custom Rule Validation | Project-Specific Enforcement |
+| Configuration File Handling | Environment Standardization |
+| CI/CD Integration Validation | Automated Gatekeeping |
+| Violation Reporting Validation | Quality Audit Trail |
 
-## License
-
-This open-source project is dual-licensed under the [MIT License](LICENSE-MIT) and the [Apache License, Version 2.0](LICENSE-APACHE)
+See [docs/USAGE.md](docs/USAGE.md) for CI commands and config details.

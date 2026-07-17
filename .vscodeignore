@@ -1,7 +1,0 @@
-**
-!resources
-!LICENSE*
-!out/main.js
-!out/*.wasm
-!package.json
-!README.md

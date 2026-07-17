@@ -1,5 +1,3 @@
-dist
-node_modules
-out
-*.vsix
-.tool-versions
+node_modules/
+subject/
+package-lock.json
