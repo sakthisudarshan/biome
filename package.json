@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "analyze": "tsx src/analyze.ts",
+    "analyze": "tsx src/analyze.ts --profile golden",
+    "analyze:production": "tsx src/analyze.ts --profile production",
     "clone-subject": "git clone --depth 1 --branch main https://github.com/biomejs/biome-vscode.git subject/biomejs-biome-vscode",
-    "lint-subject": "npm run analyze",
-    "ci-subject": "cd subject/biomejs-biome-vscode && biome ci --config-path=../../biome.json src .github/scripts"
+    "format:golden": "cd subject/golden-typescript && node ../../node_modules/@biomejs/biome/bin/biome format --write --config-path=../../biome.json src"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",

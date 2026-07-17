@@ -2,337 +2,156 @@
   "platform": "Testable White Box",
   "tool": "biome",
   "language": "TypeScript",
+  "profile": "golden",
   "subject": {
-    "repository": "https://github.com/biomejs/biome-vscode",
+    "repository": "bundled://subject/golden-typescript",
     "branch": "main",
-    "localPath": "subject\\biomejs-biome-vscode",
+    "localPath": "subject\\golden-typescript",
     "scanGlobs": [
-      "src/**/*.ts",
-      ".github/**/*.ts"
+      "src/**/*.ts"
     ]
   },
-  "generatedAt": "2026-07-17T12:21:56.165Z",
+  "generatedAt": "2026-07-17T13:00:59.588Z",
   "summary": {
     "techniquesTotal": 12,
     "techniquesCovered": 12,
     "coveragePercent": 100,
-    "loc": 2639,
-    "kloc": 2.64,
+    "gatesPassed": 12,
+    "gatesTotal": 12,
+    "gatesPassPercent": 100,
+    "loc": 151,
+    "kloc": 0.15,
     "biomeSummary": {
       "changed": 0,
-      "unchanged": 13,
+      "unchanged": 6,
       "matches": 0,
-      "duration": 23525900,
-      "errors": 1,
-      "warnings": 14,
+      "duration": 13334300,
+      "errors": 0,
+      "warnings": 0,
       "infos": 0,
       "skipped": 0,
       "suggestedFixesSkipped": 0,
       "diagnosticsNotPrinted": 0,
-      "scannerDuration": 4727000
+      "scannerDuration": 4715700
     }
   },
   "techniques": [
     {
+      "excelRow": "R26",
       "technique": "Rule Detection Test",
       "metric": "Violation Density per KLOC",
+      "value": 0,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 5.684,
       "details": {
-        "totalViolations": 15,
-        "loc": 2639,
-        "kloc": 2.64,
-        "uniqueRulesTriggered": 5
+        "totalViolations": 0,
+        "loc": 151,
+        "kloc": 0.15,
+        "uniqueRulesTriggered": 0
       }
     },
     {
+      "excelRow": "R27",
       "technique": "Unused Variable Detection",
       "metric": "Resource Waste Identification",
-      "covered": true,
       "value": 0,
+      "normalizedScore": 100,
+      "gatePass": true,
+      "covered": true,
       "details": {
+        "unusedHits": 0,
         "rules": [
-          "correctness/noUnusedVariables",
-          "correctness/noUnusedImports",
-          "correctness/noUnusedFunctionParameters"
-        ],
-        "hitsByRule": {}
+          "noUnusedVariables",
+          "noUnusedImports"
+        ]
       }
     },
     {
+      "excelRow": "R28",
       "technique": "Naming Convention Validation",
       "metric": "Semantic Consistency Score",
+      "value": 1,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 65.9,
       "details": {
-        "namingViolations": 9,
-        "hits": [
-          {
-            "severity": "warning",
-            "message": "This object property name should be in camelCase.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": ".github\\scripts\\stale-issues.ts",
-              "start": {
-                "line": 24,
-                "column": 47
-              },
-              "end": {
-                "line": 24,
-                "column": 55
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "Two consecutive uppercase characters are not allowed in camelCase because strictCase is set to `true`.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\constants.ts",
-              "start": {
-                "line": 2,
-                "column": 8
-              },
-              "end": {
-                "line": 2,
-                "column": 13
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "Two consecutive uppercase characters are not allowed in camelCase because strictCase is set to `true`.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\extension.ts",
-              "start": {
-                "line": 307,
-                "column": 9
-              },
-              "end": {
-                "line": 307,
-                "column": 22
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "Two consecutive uppercase characters are not allowed in camelCase because strictCase is set to `true`.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\extension.ts",
-              "start": {
-                "line": 317,
-                "column": 9
-              },
-              "end": {
-                "line": 317,
-                "column": 24
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "Two consecutive uppercase characters are not allowed in PascalCase because strictCase is set to `true`.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\gritql\\index.ts",
-              "start": {
-                "line": 39,
-                "column": 11
-              },
-              "end": {
-                "line": 39,
-                "column": 23
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "Two consecutive uppercase characters are not allowed in PascalCase because strictCase is set to `true`.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\main.ts",
-              "start": {
-                "line": 3,
-                "column": 8
-              },
-              "end": {
-                "line": 3,
-                "column": 14
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "This const name should be in camelCase or PascalCase.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\session.ts",
-              "start": {
-                "line": 152,
-                "column": 10
-              },
-              "end": {
-                "line": 152,
-                "column": 30
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "This const name should be in camelCase or PascalCase.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\session.ts",
-              "start": {
-                "line": 153,
-                "column": 10
-              },
-              "end": {
-                "line": 153,
-                "column": 42
-              }
-            },
-            "advices": []
-          },
-          {
-            "severity": "warning",
-            "message": "Two consecutive uppercase characters are not allowed in PascalCase because strictCase is set to `true`.",
-            "category": "lint/style/useNamingConvention",
-            "location": {
-              "path": "src\\utils.ts",
-              "start": {
-                "line": 112,
-                "column": 26
-              },
-              "end": {
-                "line": 112,
-                "column": 31
-              }
-            },
-            "advices": []
-          }
-        ]
+        "namingViolations": 0
       }
     },
     {
+      "excelRow": "R29",
       "technique": "Code Style Rule Validation",
       "metric": "Syntactic Uniformity Score",
+      "value": 1,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 33.33,
       "details": {
-        "styleViolations": 10,
-        "rulesTriggered": [
-          "style/useNamingConvention",
-          "style/noInferrableTypes"
-        ]
+        "styleViolations": 0
       }
     },
     {
+      "excelRow": "R30",
       "technique": "Complexity Rule Detection",
       "metric": "Structural Threshold Monitoring",
+      "value": 0,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 3,
       "details": {
-        "complexityViolations": 3,
-        "rules": [
-          "complexity/noForEach",
-          "complexity/noExcessiveCognitiveComplexity"
-        ]
+        "complexityViolations": 0
       }
     },
     {
+      "excelRow": "R31",
       "technique": "Rule Severity Classification",
       "metric": "Impact Prioritization",
+      "value": 0,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": {
-        "error": 1,
-        "warning": 14,
-        "info": 0
-      },
       "details": {
-        "prioritizedRules": [
-          {
-            "rule": "suspicious/noConsole",
-            "count": 2,
-            "severity": "warning"
-          },
-          {
-            "rule": "style/useNamingConvention",
-            "count": 9,
-            "severity": "warning"
-          },
-          {
-            "rule": "complexity/noForEach",
-            "count": 2,
-            "severity": "warning"
-          },
-          {
-            "rule": "complexity/noExcessiveCognitiveComplexity",
-            "count": 1,
-            "severity": "warning"
-          },
-          {
-            "rule": "style/noInferrableTypes",
-            "count": 1,
-            "severity": "error"
-          }
-        ]
+        "error": 0,
+        "warning": 0,
+        "info": 0
       }
     },
     {
+      "excelRow": "R32",
       "technique": "Multiple Violations Detection",
       "metric": "Aggregated Risk Assessment",
+      "value": 0,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 4,
       "details": {
-        "topFiles": [
-          {
-            "file": ".github\\scripts\\stale-issues.ts",
-            "violations": 3
-          },
-          {
-            "file": "src\\gritql\\index.ts",
-            "violations": 3
-          },
-          {
-            "file": "src\\session.ts",
-            "violations": 3
-          },
-          {
-            "file": "src\\extension.ts",
-            "violations": 2
-          }
-        ]
+        "filesWithViolations": 0,
+        "hotfileScore": 0
       }
     },
     {
+      "excelRow": "R33",
       "technique": "False Positive Prevention",
       "metric": "Accuracy Tuning",
+      "value": 1,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": {
-        "fixable": 0,
-        "manualReview": 15,
-        "fixableRate": 0
-      },
       "details": {
-        "overridesApplied": 1,
-        "note": "Node/VSC template-literal overrides reduce false positives in extension code"
+        "diagnosticsNotPrinted": 0,
+        "suggestedFixesSkipped": 0,
+        "overridesApplied": 1
       }
     },
     {
+      "excelRow": "R34",
       "technique": "Custom Rule Validation",
       "metric": "Project-Specific Enforcement",
+      "value": 1,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 4,
       "details": {
         "customGroups": [
           "correctness",
@@ -344,333 +163,50 @@
       }
     },
     {
+      "excelRow": "R35",
       "technique": "Configuration File Handling",
       "metric": "Environment Standardization",
+      "value": 1,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": {
-        "configPath": "biome.json",
-        "schemaValid": true,
-        "vcsEnabled": true
-      },
       "details": {
-        "configRules": {
-          "recommended": true,
-          "correctness": {
-            "noUnusedVariables": "error",
-            "noUnusedImports": "error",
-            "noUnusedFunctionParameters": "warn",
-            "noNodejsModules": "warn"
-          },
-          "style": {
-            "useNamingConvention": "warn",
-            "noInferrableTypes": "error",
-            "noUnusedTemplateLiteral": "error",
-            "useConst": "error",
-            "useTemplate": "warn"
-          },
-          "complexity": {
-            "noExcessiveCognitiveComplexity": {
-              "level": "warn",
-              "options": {
-                "maxAllowedComplexity": 15
-              }
-            },
-            "noForEach": "warn"
-          },
-          "suspicious": {
-            "noConsole": "warn"
-          }
-        }
+        "configPath": "biome.json",
+        "changed": 0,
+        "unchanged": 6,
+        "skipped": 0
       }
     },
     {
+      "excelRow": "R36",
       "technique": "CI/CD Integration Validation",
       "metric": "Automated Gatekeeping",
+      "value": "pass",
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": "fail",
       "details": {
-        "ciExitCode": 1,
-        "gateCommand": "biome ci --config-path=biome.json <subject>",
-        "recommendedAction": "block merge until lint clean"
+        "ciExitCode": 0,
+        "gateCommand": "biome ci --config-path=../../biome.json src"
       }
     },
     {
+      "excelRow": "R37",
       "technique": "Violation Reporting Validation",
       "metric": "Quality Audit Trail",
+      "value": 1,
+      "normalizedScore": 100,
+      "gatePass": true,
       "covered": true,
-      "value": 15,
       "details": {
-        "reportFields": [
-          "category",
-          "severity",
-          "description",
-          "location",
-          "tags",
-          "advices"
-        ],
-        "command": "lint",
-        "durationMs": 0
+        "reportingCompleteness": 1,
+        "auditEfficiency": 0.3537,
+        "diagnosticsWithLocation": 0
       }
     }
   ],
   "raw": {
-    "diagnostics": [
-      {
-        "severity": "warning",
-        "message": "Don't use console.",
-        "category": "lint/suspicious/noConsole",
-        "location": {
-          "path": ".github\\scripts\\stale-issues.ts",
-          "start": {
-            "line": 11,
-            "column": 2
-          },
-          "end": {
-            "line": 11,
-            "column": 15
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This object property name should be in camelCase.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": ".github\\scripts\\stale-issues.ts",
-          "start": {
-            "line": 24,
-            "column": 47
-          },
-          "end": {
-            "line": 24,
-            "column": 55
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Don't use console.",
-        "category": "lint/suspicious/noConsole",
-        "location": {
-          "path": ".github\\scripts\\stale-issues.ts",
-          "start": {
-            "line": 32,
-            "column": 1
-          },
-          "end": {
-            "line": 32,
-            "column": 12
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Two consecutive uppercase characters are not allowed in camelCase because strictCase is set to `true`.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\constants.ts",
-          "start": {
-            "line": 2,
-            "column": 8
-          },
-          "end": {
-            "line": 2,
-            "column": 13
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Two consecutive uppercase characters are not allowed in camelCase because strictCase is set to `true`.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\extension.ts",
-          "start": {
-            "line": 307,
-            "column": 9
-          },
-          "end": {
-            "line": 307,
-            "column": 22
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Two consecutive uppercase characters are not allowed in camelCase because strictCase is set to `true`.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\extension.ts",
-          "start": {
-            "line": 317,
-            "column": 9
-          },
-          "end": {
-            "line": 317,
-            "column": 24
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Prefer for...of instead of forEach.",
-        "category": "lint/complexity/noForEach",
-        "location": {
-          "path": "src\\gritql\\index.ts",
-          "start": {
-            "line": 86,
-            "column": 3
-          },
-          "end": {
-            "line": 93,
-            "column": 5
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Prefer for...of instead of forEach.",
-        "category": "lint/complexity/noForEach",
-        "location": {
-          "path": "src\\gritql\\index.ts",
-          "start": {
-            "line": 132,
-            "column": 3
-          },
-          "end": {
-            "line": 134,
-            "column": 5
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Two consecutive uppercase characters are not allowed in PascalCase because strictCase is set to `true`.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\gritql\\index.ts",
-          "start": {
-            "line": 39,
-            "column": 11
-          },
-          "end": {
-            "line": 39,
-            "column": 23
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Two consecutive uppercase characters are not allowed in PascalCase because strictCase is set to `true`.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\main.ts",
-          "start": {
-            "line": 3,
-            "column": 8
-          },
-          "end": {
-            "line": 3,
-            "column": 14
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Excessive complexity of 31 detected (max: 15).",
-        "category": "lint/complexity/noExcessiveCognitiveComplexity",
-        "location": {
-          "path": "src\\session.ts",
-          "start": {
-            "line": 95,
-            "column": 10
-          },
-          "end": {
-            "line": 95,
-            "column": 30
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This const name should be in camelCase or PascalCase.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\session.ts",
-          "start": {
-            "line": 152,
-            "column": 10
-          },
-          "end": {
-            "line": 152,
-            "column": 30
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "This const name should be in camelCase or PascalCase.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\session.ts",
-          "start": {
-            "line": 153,
-            "column": 10
-          },
-          "end": {
-            "line": 153,
-            "column": 42
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "warning",
-        "message": "Two consecutive uppercase characters are not allowed in PascalCase because strictCase is set to `true`.",
-        "category": "lint/style/useNamingConvention",
-        "location": {
-          "path": "src\\utils.ts",
-          "start": {
-            "line": 112,
-            "column": 26
-          },
-          "end": {
-            "line": 112,
-            "column": 31
-          }
-        },
-        "advices": []
-      },
-      {
-        "severity": "error",
-        "message": "This type annotation is trivially inferred from its initialization.",
-        "category": "lint/style/noInferrableTypes",
-        "location": {
-          "path": "src\\logger.ts",
-          "start": {
-            "line": 18,
-            "column": 27
-          },
-          "end": {
-            "line": 18,
-            "column": 36
-          }
-        },
-        "advices": []
-      }
-    ],
+    "diagnostics": [],
     "truncated": false
   }
 }

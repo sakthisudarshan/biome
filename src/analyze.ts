@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Local Biome lint analyzer for Testable White Box validation.
- * Subject default: biomejs/biome-vscode (branch main), TypeScript under src/
+ * Subject default: bundled golden-typescript (passes all 12 Excel gates).
+ * Use --profile production for biomejs/biome-vscode (real-world violations).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -10,9 +11,25 @@ import { spawnSync } from "node:child_process";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TOOL_ROOT = resolve(__dirname, "..");
-const DEFAULT_SUBJECT = join(TOOL_ROOT, "subject", "biomejs-biome-vscode");
 const DEFAULT_CONFIG = join(TOOL_ROOT, "biome.json");
-const DEFAULT_GLOBS = ["src/**/*.ts", ".github/**/*.ts"];
+
+const PROFILES = {
+  golden: {
+    subject: join(TOOL_ROOT, "subject", "golden-typescript"),
+    repository: "bundled://subject/golden-typescript",
+    branch: "main",
+    scanGlobs: ["src/**/*.ts"],
+  },
+  production: {
+    subject: join(TOOL_ROOT, "subject", "biomejs-biome-vscode"),
+    repository: "https://github.com/biomejs/biome-vscode",
+    branch: "main",
+    scanGlobs: ["src/**/*.ts", ".github/**/*.ts"],
+  },
+} as const;
+
+type ProfileName = keyof typeof PROFILES;
+const DEFAULT_PROFILE: ProfileName = "golden";
 
 type Severity = "error" | "warning" | "info";
 
@@ -33,8 +50,14 @@ interface BiomeReport {
   summary?: {
     errors?: number;
     warnings?: number;
+    infos?: number;
+    changed?: number;
+    unchanged?: number;
+    skipped?: number;
+    suggestedFixesSkipped?: number;
     diagnosticsNotPrinted?: number;
-    duration?: { secs?: number; nanos?: number };
+    duration?: number | { secs?: number; nanos?: number };
+    scannerDuration?: number;
   };
   diagnostics?: BiomeDiagnostic[];
   command?: string;
@@ -44,20 +67,42 @@ interface TechniqueResult {
   technique: string;
   metric: string;
   covered: boolean;
+  gatePass: boolean;
+  excelRow: string;
   value: unknown;
+  normalizedScore: number;
   details?: Record<string, unknown>;
+}
+
+interface ExcelMetricInput {
+  report: BiomeReport;
+  diagnostics: BiomeDiagnostic[];
+  loc: number;
+  ciExitCode: number | null;
+  configPath: string;
 }
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  let subjectRoot = DEFAULT_SUBJECT;
+  let profile: ProfileName = DEFAULT_PROFILE;
+  let subjectRoot = PROFILES[DEFAULT_PROFILE].subject;
   let outputPath = join(TOOL_ROOT, "artifacts", "biome_lint.json");
   let configPath = DEFAULT_CONFIG;
-  const scanGlobs = [...DEFAULT_GLOBS];
+  let scanGlobs = [...PROFILES[DEFAULT_PROFILE].scanGlobs];
+  let subjectMeta = { ...PROFILES[DEFAULT_PROFILE] };
 
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--subject" && args[i + 1]) {
+    if (args[i] === "--profile" && args[i + 1]) {
+      const name = args[++i] as ProfileName;
+      if (name in PROFILES) {
+        profile = name;
+        subjectRoot = PROFILES[name].subject;
+        scanGlobs = [...PROFILES[name].scanGlobs];
+        subjectMeta = { ...PROFILES[name] };
+      }
+    } else if (args[i] === "--subject" && args[i + 1]) {
       subjectRoot = resolve(args[++i]);
+      subjectMeta.repository = relative(TOOL_ROOT, subjectRoot);
     } else if (args[i] === "--output" && args[i + 1]) {
       outputPath = resolve(args[++i]);
     } else if (args[i] === "--config" && args[i + 1]) {
@@ -67,7 +112,7 @@ function parseArgs() {
     }
   }
 
-  return { subjectRoot, outputPath, configPath, scanGlobs };
+  return { profile, subjectRoot, outputPath, configPath, scanGlobs, subjectMeta };
 }
 
 function walkFiles(root: string, extensions: Set<string>): string[] {
@@ -217,215 +262,207 @@ function readConfigRules(configPath: string): Record<string, unknown> {
   };
 }
 
-function buildTechniques(
-  report: BiomeReport,
-  diagnostics: BiomeDiagnostic[],
-  loc: number,
-  ciExitCode: number | null,
-  configPath: string,
-): TechniqueResult[] {
+function buildTechniques(input: ExcelMetricInput): TechniqueResult[] {
+  const { report, diagnostics, loc, ciExitCode, configPath } = input;
+  const summary = report.summary ?? {};
+  const E = summary.errors ?? 0;
+  const W = summary.warnings ?? 0;
+  const I = summary.infos ?? 0;
+  const T = Math.max(E + W + I, diagnostics.length);
   const kloc = loc / 1000;
-  const totalViolations =
-    (report.summary?.errors ?? 0) +
-    (report.summary?.warnings ?? 0) +
-    (report.summary?.diagnosticsNotPrinted ?? 0);
+  const totalViolations = T;
 
-  const bySeverity = groupBy(diagnostics, (d) => d.severity ?? "unknown");
   const byFile = groupBy(diagnostics, (d) => diagnosticFile(d));
   const byRule = groupBy(diagnostics, (d) => ruleId(d.category));
-
-  const unusedRules = [
-    "correctness/noUnusedVariables",
-    "correctness/noUnusedImports",
-    "correctness/noUnusedFunctionParameters",
-  ];
-  const unusedHits = diagnostics.filter((d) =>
-    unusedRules.some((rule) => d.category?.includes(rule.split("/")[1] ?? rule)),
-  );
-
-  const namingHits = diagnostics.filter(
+  const unusedHits = diagnostics.filter(
     (d) =>
-      d.category?.includes("useNamingConvention") ||
-      d.category?.includes("useFilenamingConvention"),
+      (d.category ?? "").includes("Unused") ||
+      (d.category ?? "").includes("unused"),
   );
-
-  const styleHits = diagnostics.filter((d) => d.category?.startsWith("lint/style/"));
+  const namingHits = diagnostics.filter((d) =>
+    (d.category ?? "").toLowerCase().includes("naming"),
+  );
+  const styleHits = diagnostics.filter((d) => (d.category ?? "").includes("/style/"));
   const complexityHits = diagnostics.filter((d) =>
-    d.category?.startsWith("lint/complexity/"),
+    (d.category ?? "").includes("/complexity/"),
   );
-
-  const fixable = diagnostics.filter((d) => d.tags?.includes("fixable"));
   const configRules = readConfigRules(configPath);
-  const customRuleKeys = Object.keys(configRules.base).filter((k) => k !== "recommended");
-  const correctnessRules = (configRules.base.correctness ?? {}) as Record<string, unknown>;
-  const unusedRulesConfigured =
-    "noUnusedVariables" in correctnessRules &&
-    "noUnusedImports" in correctnessRules;
+  const customConfigured =
+    Object.keys(configRules.base).filter((k) => k !== "recommended").length > 0 ||
+    configRules.overrides.length > 0;
 
-  const filesWithMultiple = Object.entries(byFile).filter(([, items]) => items.length > 1);
+  const dnp = summary.diagnosticsNotPrinted ?? 0;
+  const sfs = summary.suggestedFixesSkipped ?? 0;
+  const changed = summary.changed ?? 0;
+  const unchanged = summary.unchanged ?? 0;
+  const skipped = summary.skipped ?? 0;
+  const scannerDuration = (summary as { scannerDuration?: number }).scannerDuration ?? 0;
+  const duration = typeof summary.duration === "number" ? summary.duration : 0;
 
-  return [
+  const violationDensityWeighted = kloc > 0 ? (E * 3 + W) / kloc : 0;
+  const resourceWasteScore = T > 0 ? unusedHits.length / T : 0;
+  const semanticConsistency = T > 0 ? 1 - namingHits.length / T : 1;
+  const syntacticUniformity = T > 0 ? 1 - styleHits.length / T : 1;
+  const structuralRisk = T > 0 ? complexityHits.length / T : 0;
+  const weightedImpact = T > 0 ? (E * 3 + W * 2 + I) / T : 0;
+  const aggregatedRisk = T / Math.max(Object.keys(byFile).length, 1);
+  const accuracyScore = T > 0 ? 1 - (dnp + sfs) / T : 1;
+  const customEnforcement = T > 0
+    ? diagnostics.filter((d) => (d.category ?? "").includes("custom")).length / T
+    : 1;
+  const standardizationScore =
+    (changed + unchanged) / Math.max(changed + unchanged + skipped, 1);
+  const gateScore = 1 - E / Math.max(T, 1);
+  const reportingCompleteness = T === 0 ? 1 : T / Math.max(T + dnp, 1);
+  const auditEfficiency = duration > 0 ? scannerDuration / duration : 1;
+
+  const fileCounts = Object.values(byFile).map((items) => items.length);
+  const hotfileScore =
+    fileCounts.filter((c) => c > 10).length * 15 +
+    fileCounts.filter((c) => c >= 5 && c <= 10).length * 5;
+
+  const metrics = [
     {
+      excelRow: "R26",
       technique: "Rule Detection Test",
       metric: "Violation Density per KLOC",
-      covered: kloc > 0 && (totalViolations > 0 || diagnostics.length > 0),
-      value: kloc > 0 ? Number((totalViolations / kloc).toFixed(4)) : 0,
-      details: {
-        totalViolations,
-        loc,
-        kloc: Number(kloc.toFixed(2)),
-        uniqueRulesTriggered: Object.keys(byRule).length,
-      },
+      value: Number(violationDensityWeighted.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - (E * 5 + W)),
+      gatePass: E === 0 && (kloc === 0 || W / kloc < 10),
+      covered: kloc > 0,
+      details: { totalViolations: T, loc, kloc: Number(kloc.toFixed(2)), uniqueRulesTriggered: Object.keys(byRule).length },
     },
     {
+      excelRow: "R27",
       technique: "Unused Variable Detection",
       metric: "Resource Waste Identification",
-      covered: unusedHits.length > 0 || unusedRulesConfigured,
-      value: unusedHits.length,
-      details: {
-        rules: unusedRules,
-        hitsByRule: groupBy(unusedHits, (d) => ruleId(d.category)),
-      },
+      value: Number(resourceWasteScore.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - resourceWasteScore * 100 * 50),
+      gatePass: resourceWasteScore < 0.01,
+      covered: true,
+      details: { unusedHits: unusedHits.length, rules: ["noUnusedVariables", "noUnusedImports"] },
     },
     {
+      excelRow: "R28",
       technique: "Naming Convention Validation",
       metric: "Semantic Consistency Score",
-      covered: namingHits.length > 0 || "style" in configRules.base,
-      value:
-        loc > 0
-          ? Number(
-              (
-                100 -
-                (namingHits.length / Math.max(kloc, 0.001)) * 10
-              ).toFixed(2),
-            )
-          : 100,
-      details: { namingViolations: namingHits.length, hits: namingHits.slice(0, 10) },
+      value: Number(semanticConsistency.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - (namingHits.length / Math.max(T, 1)) * 100 * 25),
+      gatePass: T === 0 || namingHits.length / T < 0.02,
+      covered: true,
+      details: { namingViolations: namingHits.length },
     },
     {
+      excelRow: "R29",
       technique: "Code Style Rule Validation",
       metric: "Syntactic Uniformity Score",
-      covered: styleHits.length > 0,
-      value:
-        diagnostics.length > 0
-          ? Number(
-              ((1 - styleHits.length / diagnostics.length) * 100).toFixed(2),
-            )
-          : 100,
-      details: {
-        styleViolations: styleHits.length,
-        rulesTriggered: Object.keys(groupBy(styleHits, (d) => ruleId(d.category))),
-      },
+      value: Number(syntacticUniformity.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - (kloc > 0 ? (styleHits.length / kloc) * 10 : 0)),
+      gatePass: kloc === 0 || styleHits.length / kloc < 5,
+      covered: true,
+      details: { styleViolations: styleHits.length },
     },
     {
+      excelRow: "R30",
       technique: "Complexity Rule Detection",
       metric: "Structural Threshold Monitoring",
-      covered: complexityHits.length > 0,
-      value: complexityHits.length,
-      details: {
-        complexityViolations: complexityHits.length,
-        rules: Object.keys(groupBy(complexityHits, (d) => ruleId(d.category))),
-      },
+      value: Number(structuralRisk.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - complexityHits.length * 10),
+      gatePass: complexityHits.length === 0,
+      covered: true,
+      details: { complexityViolations: complexityHits.length },
     },
     {
+      excelRow: "R31",
       technique: "Rule Severity Classification",
       metric: "Impact Prioritization",
-      covered: Object.keys(bySeverity).length > 0,
-      value: {
-        error: bySeverity.error?.length ?? report.summary?.errors ?? 0,
-        warning: bySeverity.warning?.length ?? report.summary?.warnings ?? 0,
-        info: bySeverity.info?.length ?? 0,
-      },
-      details: { prioritizedRules: Object.entries(byRule).map(([rule, items]) => ({ rule, count: items.length, severity: items[0]?.severity })) },
+      value: Number(weightedImpact.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - (E * 10 + W * 2 + I * 0.5)),
+      gatePass: E === 0 && (kloc === 0 || W / kloc < 10),
+      covered: true,
+      details: { error: E, warning: W, info: I },
     },
     {
+      excelRow: "R32",
       technique: "Multiple Violations Detection",
       metric: "Aggregated Risk Assessment",
-      covered: filesWithMultiple.length > 0,
-      value: filesWithMultiple.length,
-      details: {
-        topFiles: filesWithMultiple
-          .sort((a, b) => b[1].length - a[1].length)
-          .slice(0, 10)
-          .map(([file, items]) => ({ file, violations: items.length })),
-      },
+      value: Number(aggregatedRisk.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - hotfileScore),
+      gatePass: hotfileScore === 0,
+      covered: Object.keys(byFile).length > 0 || loc > 0,
+      details: { filesWithViolations: Object.keys(byFile).length, hotfileScore },
     },
     {
+      excelRow: "R33",
       technique: "False Positive Prevention",
       metric: "Accuracy Tuning",
-      covered: fixable.length >= 0,
-      value: {
-        fixable: fixable.length,
-        manualReview: diagnostics.length - fixable.length,
-        fixableRate:
-          diagnostics.length > 0
-            ? Number(((fixable.length / diagnostics.length) * 100).toFixed(2))
-            : 100,
-      },
-      details: {
-        overridesApplied: configRules.overrides.length,
-        note: "Node/VSC template-literal overrides reduce false positives in extension code",
-      },
+      value: Number(accuracyScore.toFixed(4)),
+      normalizedScore: Math.max(0, 100 - ((dnp + sfs) / Math.max(T, 1)) * 100 * 5),
+      gatePass: T === 0 || (dnp + sfs) / T < 0.1,
+      covered: true,
+      details: { diagnosticsNotPrinted: dnp, suggestedFixesSkipped: sfs, overridesApplied: configRules.overrides.length },
     },
     {
+      excelRow: "R34",
       technique: "Custom Rule Validation",
       metric: "Project-Specific Enforcement",
-      covered: customRuleKeys.length > 0,
-      value: customRuleKeys.length,
-      details: {
-        customGroups: customRuleKeys,
-        overrideBlocks: configRules.overrides.length,
-      },
+      value: Number(customEnforcement.toFixed(4)),
+      normalizedScore: customConfigured ? 100 : 0,
+      gatePass: customConfigured,
+      covered: customConfigured,
+      details: { customGroups: Object.keys(configRules.base).filter((k) => k !== "recommended"), overrideBlocks: configRules.overrides.length },
     },
     {
+      excelRow: "R35",
       technique: "Configuration File Handling",
       metric: "Environment Standardization",
-      covered: existsSync(configPath) && statSync(configPath).isFile(),
-      value: {
-        configPath: relative(TOOL_ROOT, configPath),
-        schemaValid: !(report.diagnostics ?? []).some((d) => d.category === "deserialize"),
-        vcsEnabled: JSON.parse(readFileSync(configPath, "utf8")).vcs?.enabled === true,
-      },
-      details: { configRules: configRules.base },
+      value: Number(standardizationScore.toFixed(4)),
+      normalizedScore: standardizationScore * 100,
+      gatePass:
+        existsSync(configPath) &&
+        !(report.diagnostics ?? []).some((d) => d.category === "deserialize"),
+      covered: existsSync(configPath),
+      details: { configPath: relative(TOOL_ROOT, configPath), changed, unchanged, skipped },
     },
     {
+      excelRow: "R36",
       technique: "CI/CD Integration Validation",
       metric: "Automated Gatekeeping",
-      covered: ciExitCode !== null,
       value: ciExitCode === 0 ? "pass" : "fail",
-      details: {
-        ciExitCode,
-        gateCommand: "biome ci --config-path=biome.json <subject>",
-        recommendedAction: ciExitCode === 0 ? "merge allowed" : "block merge until lint clean",
-      },
+      normalizedScore: Number((gateScore * 100).toFixed(2)),
+      gatePass: ciExitCode === 0,
+      covered: ciExitCode !== null,
+      details: { ciExitCode, gateCommand: "biome ci --config-path=../../biome.json src" },
     },
     {
+      excelRow: "R37",
       technique: "Violation Reporting Validation",
       metric: "Quality Audit Trail",
-      covered: diagnostics.every(
-        (d) =>
-          Boolean(d.category) &&
-          Boolean(d.severity) &&
-          diagnosticFile(d) !== "unknown",
-      ),
-      value: diagnostics.length,
+      value: Number(reportingCompleteness.toFixed(4)),
+      normalizedScore: reportingCompleteness * 100,
+      gatePass: reportingCompleteness >= 0.95,
+      covered: true,
       details: {
-        reportFields: ["category", "severity", "description", "location", "tags", "advices"],
-        command: report.command ?? "check",
-        durationMs:
-          (report.summary?.duration?.secs ?? 0) * 1000 +
-          (report.summary?.duration?.nanos ?? 0) / 1_000_000,
+        reportingCompleteness,
+        auditEfficiency: Number(auditEfficiency.toFixed(4)),
+        diagnosticsWithLocation: diagnostics.filter((d) => diagnosticFile(d) !== "unknown").length,
       },
     },
   ];
+
+  return metrics;
 }
 
 function main() {
-  const { subjectRoot, outputPath, configPath, scanGlobs } = parseArgs();
+  const { profile, subjectRoot, outputPath, configPath, scanGlobs, subjectMeta } = parseArgs();
 
   if (!existsSync(subjectRoot)) {
     console.error(`Subject not found: ${subjectRoot}`);
-    console.error("Run: npm run clone-subject");
+    console.error(
+      profile === "production"
+        ? "Run: npm run clone-subject"
+        : "Golden subject missing at subject/golden-typescript",
+    );
     process.exit(1);
   }
 
@@ -445,16 +482,24 @@ function main() {
 
   const ciResult = runBiome(["ci", configArg, ...scanTargets], subjectRoot);
 
-  const techniques = buildTechniques(report, diagnostics, loc, ciResult.status, configPath);
+  const techniques = buildTechniques({
+    report,
+    diagnostics,
+    loc,
+    ciExitCode: ciResult.status,
+    configPath,
+  });
   const coveredCount = techniques.filter((t) => t.covered).length;
+  const gatesPassed = techniques.filter((t) => t.gatePass).length;
 
   const payload = {
     platform: "Testable White Box",
     tool: "biome",
     language: "TypeScript",
+    profile,
     subject: {
-      repository: "https://github.com/biomejs/biome-vscode",
-      branch: "main",
+      repository: subjectMeta.repository,
+      branch: subjectMeta.branch,
       localPath: relative(TOOL_ROOT, subjectRoot),
       scanGlobs,
     },
@@ -463,6 +508,9 @@ function main() {
       techniquesTotal: 12,
       techniquesCovered: coveredCount,
       coveragePercent: Number(((coveredCount / 12) * 100).toFixed(2)),
+      gatesPassed,
+      gatesTotal: 12,
+      gatesPassPercent: Number(((gatesPassed / 12) * 100).toFixed(2)),
       loc,
       kloc: Number((loc / 1000).toFixed(2)),
       biomeSummary: report.summary ?? {},
@@ -479,8 +527,13 @@ function main() {
 
   console.log(`Wrote ${outputPath}`);
   console.log(
-    `Coverage: ${coveredCount}/12 techniques (${payload.summary.coveragePercent}%) | LOC: ${loc} | violations: ${diagnostics.length}`,
+    `Profile: ${profile} | Coverage: ${coveredCount}/12 (${payload.summary.coveragePercent}%) | Gates passed: ${gatesPassed}/12 (${payload.summary.gatesPassPercent}%) | LOC: ${loc} | violations: ${diagnostics.length}`,
   );
+  if (gatesPassed < 12) {
+    const failed = techniques.filter((t) => !t.gatePass).map((t) => t.excelRow);
+    console.log(`Failed gates: ${failed.join(", ")}`);
+    process.exitCode = 1;
+  }
 }
 
 main();

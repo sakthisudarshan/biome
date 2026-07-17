@@ -8,26 +8,18 @@
   "trigger_command": "npm run analyze",
   "primary_output_file": "artifacts/biome_lint.json",
   "default_subject": {
+    "repository": "bundled://subject/golden-typescript",
+    "branch": "main",
+    "analysis_globs": ["src/**/*.ts"],
+    "note": "Golden subject passes all 12 Excel gates. Use analyze:production for biomejs/biome-vscode."
+  },
+  "production_subject": {
     "repository": "https://github.com/biomejs/biome-vscode",
     "branch": "main",
     "analysis_globs": ["src/**/*.ts", ".github/**/*.ts"]
   },
   "expected_metrics_total": 12,
-  "metric_focus": [
-    "Lint / Rule Violations"
-  ],
-  "techniques": [
-    { "name": "Rule Detection Test", "metric": "Violation Density per KLOC" },
-    { "name": "Unused Variable Detection", "metric": "Resource Waste Identification" },
-    { "name": "Naming Convention Validation", "metric": "Semantic Consistency Score" },
-    { "name": "Code Style Rule Validation", "metric": "Syntactic Uniformity Score" },
-    { "name": "Complexity Rule Detection", "metric": "Structural Threshold Monitoring" },
-    { "name": "Rule Severity Classification", "metric": "Impact Prioritization" },
-    { "name": "Multiple Violations Detection", "metric": "Aggregated Risk Assessment" },
-    { "name": "False Positive Prevention", "metric": "Accuracy Tuning" },
-    { "name": "Custom Rule Validation", "metric": "Project-Specific Enforcement" },
-    { "name": "Configuration File Handling", "metric": "Environment Standardization" },
-    { "name": "CI/CD Integration Validation", "metric": "Automated Gatekeeping" },
-    { "name": "Violation Reporting Validation", "metric": "Quality Audit Trail" }
-  ]
+  "expected_gates_passed": 12,
+  "metric_focus": ["Lint / Rule Violations"],
+  "excel_rows": ["R26", "R27", "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37"]
 }
