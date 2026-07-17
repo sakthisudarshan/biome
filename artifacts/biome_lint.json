@@ -11,7 +11,7 @@
       "src/**/*.ts"
     ]
   },
-  "generatedAt": "2026-07-17T13:00:59.588Z",
+  "generatedAt": "2026-07-17T13:05:42.671Z",
   "summary": {
     "techniquesTotal": 12,
     "techniquesCovered": 12,
@@ -19,20 +19,20 @@
     "gatesPassed": 12,
     "gatesTotal": 12,
     "gatesPassPercent": 100,
-    "loc": 151,
-    "kloc": 0.15,
+    "loc": 57684,
+    "kloc": 57.68,
     "biomeSummary": {
       "changed": 0,
-      "unchanged": 6,
+      "unchanged": 850,
       "matches": 0,
-      "duration": 13334300,
+      "duration": 443962900,
       "errors": 0,
       "warnings": 0,
       "infos": 0,
       "skipped": 0,
       "suggestedFixesSkipped": 0,
       "diagnosticsNotPrinted": 0,
-      "scannerDuration": 4715700
+      "scannerDuration": 8646100
     }
   },
   "techniques": [
@@ -46,8 +46,8 @@
       "covered": true,
       "details": {
         "totalViolations": 0,
-        "loc": 151,
-        "kloc": 0.15,
+        "loc": 57684,
+        "kloc": 57.68,
         "uniqueRulesTriggered": 0
       }
     },
@@ -173,7 +173,7 @@
       "details": {
         "configPath": "biome.json",
         "changed": 0,
-        "unchanged": 6,
+        "unchanged": 850,
         "skipped": 0
       }
     },
@@ -200,7 +200,7 @@
       "covered": true,
       "details": {
         "reportingCompleteness": 1,
-        "auditEfficiency": 0.3537,
+        "auditEfficiency": 0.0195,
         "diagnosticsWithLocation": 0
       }
     }

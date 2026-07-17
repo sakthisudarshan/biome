@@ -9,7 +9,28 @@ npm install
 npm run analyze
 ```
 
-Uses bundled **`subject/golden-typescript`** — clean TypeScript that passes all Excel quality gates.
+Uses bundled **`subject/golden-typescript`** — **~57K LOC** of Biome-clean TypeScript that passes all Excel quality gates.
+
+Regenerate the golden volume:
+
+```powershell
+npm run generate:golden
+npm run format:golden
+npm run count:golden
+npm run analyze
+```
+
+Structure:
+
+```
+subject/golden-typescript/src/
+  core/bootstrap.ts          # hand-written entry wiring
+  index.ts                   # public export
+  subject_volume/            # generated ~50k+ LOC
+    auth/ orders/ payments/ inventory/ notifications/
+    reporting/ validation/ utils/ services/ models/
+      segment_XXXX.ts        # ~850 segment files
+```
 
 Output: `artifacts/biome_lint.json`
 
